@@ -66,30 +66,30 @@ HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069
 def normalizeRepoPath(path):
     r"""Normalize Windows and Unix separators for repository-relative paths.
 
-    >>> normalizeRepoPath(r"common\\instructions\\x.md")
+    >>> normalizeRepoPath(r"common\instructions\x.md")
     'common/instructions/x.md'
-    >>> checkPath(r"common\\instructions\\x.md") is None
+    >>> checkPath(r"common\instructions\x.md") is None
     True
-    >>> checkPath(r"common\\..\\L0-core.md") == "unsafe path segment"
+    >>> checkPath(r"common\..\L0-core.md") == "unsafe path segment"
     True
-    >>> checkPath(r"common/..\\L0-core.md") == "unsafe path segment"
+    >>> checkPath(r"common/..\L0-core.md") == "unsafe path segment"
     True
-    >>> checkPath(r"common\\\\instructions\\x.md") == "unsafe path segment"
+    >>> checkPath(r"common\\instructions\x.md") == "unsafe path segment"
     True
-    >>> checkPath(r"C:\\repo\\L0-core.md") == "path not in allowlist"
+    >>> checkPath(r"C:\repo\L0-core.md") == "path not in allowlist"
     True
-    >>> checkPath(r"\\\\server\\share\\L0-core.md") == "unsafe path segment"
+    >>> checkPath(r"\\server\share\L0-core.md") == "unsafe path segment"
     True
-    >>> checkPath(r"\\\\?\\C:\\repo\\L0-core.md") == "unsafe path segment"
+    >>> checkPath(r"\\?\C:\repo\L0-core.md") == "unsafe path segment"
     True
-    >>> scanLine(r"tests\\fixture.py", "192.168.1.5")
+    >>> scanLine(r"tests\fixture.py", "192.168.1.5")
     []
-    >>> "ipv4 address" in scanLine(r"common\\instructions\\x.md", "192.168.1.5")
+    >>> "ipv4 address" in scanLine(r"common\instructions\x.md", "192.168.1.5")
     True
-    >>> "github token" in scanLine(r"tests\\fixture.py", "gh" + "p_" + "A" * 36)
+    >>> "github token" in scanLine(r"tests\fixture.py", "gh" + "p_" + "A" * 36)
     True
     """
-    return path.replace("\\\\", "/")
+    return path.replace("\\", "/")
 
 
 def checkPath(path):
