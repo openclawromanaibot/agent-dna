@@ -4,10 +4,12 @@
 Checks every commit of the PR (not only the final tree): a secret added and
 removed later is still public in the PR history.
 """
+import doctest
 import os
 import re
 import subprocess
 import sys
+import tempfile
 
 L0_BUDGET = 3072  # bytes, core + local per agent
 MAX_FILE = 65536
@@ -104,6 +106,31 @@ def scanLine(path, line):
     return reasons
 
 
+
+def literalBackslashGitPathRegression():
+    r"""Verify literal backslashes in Linux Git filenames stay literal.
+
+    >>> literalBackslashGitPathRegression()
+    True
+    """
+    if os.name != "posix":
+        raise RuntimeError("this regression requires a POSIX filesystem")
+    with tempfile.TemporaryDirectory() as root:
+        paths = (r"common\instructions\x.md", r"tests\fixture.py")
+        for path in paths:
+            with open(os.path.join(root, path), "w", encoding="utf-8") as f:
+                f.write("synthetic fixture\n")
+        subprocess.run(["git", "-C", root, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", root, "add", "--", *paths], check=True)
+        tracked = subprocess.run(
+            ["git", "-C", root, "ls-files", "-z"],
+            check=True, capture_output=True,
+        ).stdout.decode("utf-8").split("\0")[:-1]
+        assert set(tracked) == set(paths)
+        assert checkPath(r"common\instructions\x.md") == "path not in allowlist"
+        assert "ipv4 address" in scanLine(r"tests\fixture.py", "192.168.1.5")
+        return True
+
 def checkL0Size(coreBytes, localBytes):
     """Return a reason if core + local exceeds the L0 budget."""
     total = coreBytes + localBytes
@@ -173,6 +200,10 @@ def treeFindings():
 
 def main():
     """Entry point: exit 1 on any finding."""
+    failures, _ = doctest.testmod()
+    if failures:
+        print(f"🛑 path normalization doctests failed: {failures}")
+        return 1
     base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
     findings = historyFindings(base, head) + treeFindings()
     for f in findings:
