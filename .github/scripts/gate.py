@@ -84,7 +84,6 @@ def checkMode(mode):
 
 def scanLine(path, line):
     """Return a list of reasons a single text line must not be published."""
-    path = normalizeRepoPath(path)
     reasons = []
     if HIDDEN_CHARS.search(line):
         reasons.append("hidden unicode")
