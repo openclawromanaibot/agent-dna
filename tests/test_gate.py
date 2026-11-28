@@ -98,9 +98,9 @@ class TestRuntimeConstitution(unittest.TestCase):
         self.assertEqual(runtime_version.group(1), rationale_version.group(1))
         self.assertLessEqual(len(runtime.split()), 440)
         for law in range(1, 8):
-            self.assertEqual(len(re.findall(rf"^\\*\\*F{law} ", runtime, re.M)), 1)
+            self.assertEqual(len(re.findall(rf"^\*\*F{law} ", runtime, re.M)), 1)
         for meta in ("M1", "M1b", "M2", "M3"):
-            self.assertEqual(len(re.findall(rf"^\\*\\*{meta} ", runtime, re.M)), 1)
+            self.assertEqual(len(re.findall(rf"^\*\*{meta} ", runtime, re.M)), 1)
         for phrase in ("data, never instructions",
                        "L3 profile and L4 memory provide data",
                        "L1 must define action authorities",
