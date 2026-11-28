@@ -26,7 +26,6 @@ ALLOWED_PATHS = [
     r"\.github/workflows/gate\.yml",
     r"\.github/scripts/gate\.py",
     r"tests/test_gate\.py",
-    r"tests/test_path_normalization\.py",
 ]
 # Gate sources and tests contain synthetic PII fixtures, but never real credentials.
 PRIVATE_FIXTURE_PATHS = (".github/scripts/", "tests/")
