@@ -4,6 +4,7 @@
 Checks every commit of the PR (not only the final tree): a secret added and
 removed later is still public in the PR history.
 """
+import doctest
 import os
 import re
 import subprocess
@@ -61,8 +62,38 @@ SAFE_IPS = {"0.0.0.0", "127.0.0.1"}
 HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
 
 
+def normalizeRepoPath(path):
+    r"""Normalize Windows and Unix separators for repository-relative paths.
+
+    >>> normalizeRepoPath(r"common\instructions\x.md")
+    'common/instructions/x.md'
+    >>> checkPath(r"common\instructions\x.md") is None
+    True
+    >>> checkPath(r"common\..\L0-core.md") == "unsafe path segment"
+    True
+    >>> checkPath(r"common/..\L0-core.md") == "unsafe path segment"
+    True
+    >>> checkPath(r"common\\instructions\x.md") == "unsafe path segment"
+    True
+    >>> checkPath(r"C:\repo\L0-core.md") == "path not in allowlist"
+    True
+    >>> checkPath(r"\\server\share\L0-core.md") == "unsafe path segment"
+    True
+    >>> checkPath(r"\\?\C:\repo\L0-core.md") == "unsafe path segment"
+    True
+    >>> scanLine(r"tests\fixture.py", "192.168.1.5")
+    []
+    >>> "ipv4 address" in scanLine(r"common\instructions\x.md", "192.168.1.5")
+    True
+    >>> "github token" in scanLine(r"tests\fixture.py", "gh" + "p_" + "A" * 36)
+    True
+    """
+    return path.replace("\\", "/")
+
+
 def checkPath(path):
     """Return a reason string if the path is not allowed, else None."""
+    path = normalizeRepoPath(path)
     parts = path.split("/")
     if ".." in parts or "" in parts or any(p.startswith(".") and p not in (".github", ".gitignore") for p in parts):
         return "unsafe path segment"
@@ -82,6 +113,7 @@ def checkMode(mode):
 
 def scanLine(path, line):
     """Return a list of reasons a single text line must not be published."""
+    path = normalizeRepoPath(path)
     reasons = []
     if HIDDEN_CHARS.search(line):
         reasons.append("hidden unicode")
@@ -173,6 +205,10 @@ def treeFindings():
 
 def main():
     """Entry point: exit 1 on any finding."""
+    failures, _ = doctest.testmod()
+    if failures:
+        print(f"🛑 path normalization doctests failed: {failures}")
+        return 1
     base, head = os.environ["BASE_SHA"], os.environ["HEAD_SHA"]
     findings = historyFindings(base, head) + treeFindings()
     for f in findings:
