@@ -25,6 +25,7 @@ ALLOWED_PATHS = [
     r"\.github/workflows/gate\.yml",
     r"\.github/scripts/gate\.py",
     r"tests/test_gate\.py",
+    r"tests/test_path_normalization\.py",
 ]
 # Gate sources and tests contain synthetic PII fixtures, but never real credentials.
 PRIVATE_FIXTURE_PATHS = (".github/scripts/", "tests/")
@@ -63,7 +64,7 @@ HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069
 
 def normalizeRepoPath(path):
     """Normalize Windows and Unix separators for repository-relative paths."""
-    return path.replace("\\\\", "/")
+    return path.replace("\\", "/")
 
 
 def checkPath(path):
