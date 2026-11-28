@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 L0_BUDGET = 3072  # bytes, core + local per agent
 MAX_FILE = 65536
@@ -62,38 +63,8 @@ SAFE_IPS = {"0.0.0.0", "127.0.0.1"}
 HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
 
 
-def normalizeRepoPath(path):
-    r"""Normalize Windows and Unix separators for repository-relative paths.
-
-    >>> normalizeRepoPath(r"common\instructions\x.md")
-    'common/instructions/x.md'
-    >>> checkPath(r"common\instructions\x.md") is None
-    True
-    >>> checkPath(r"common\..\L0-core.md") == "unsafe path segment"
-    True
-    >>> checkPath(r"common/..\L0-core.md") == "unsafe path segment"
-    True
-    >>> checkPath(r"common\\instructions\x.md") == "unsafe path segment"
-    True
-    >>> checkPath(r"C:\repo\L0-core.md") == "path not in allowlist"
-    True
-    >>> checkPath(r"\\server\share\L0-core.md") == "unsafe path segment"
-    True
-    >>> checkPath(r"\\?\C:\repo\L0-core.md") == "unsafe path segment"
-    True
-    >>> scanLine(r"tests\fixture.py", "192.168.1.5")
-    []
-    >>> "ipv4 address" in scanLine(r"common\instructions\x.md", "192.168.1.5")
-    True
-    >>> "github token" in scanLine(r"tests\fixture.py", "gh" + "p_" + "A" * 36)
-    True
-    """
-    return path.replace("\\", "/")
-
-
 def checkPath(path):
     """Return a reason string if the path is not allowed, else None."""
-    path = normalizeRepoPath(path)
     parts = path.split("/")
     if ".." in parts or "" in parts or any(p.startswith(".") and p not in (".github", ".gitignore") for p in parts):
         return "unsafe path segment"
@@ -135,6 +106,31 @@ def scanLine(path, line):
             break
     return reasons
 
+
+
+def literalBackslashGitPathRegression():
+    r"""Verify literal backslashes in Linux Git filenames stay literal.
+
+    >>> literalBackslashGitPathRegression()
+    True
+    """
+    if os.name != "posix":
+        raise RuntimeError("this regression requires a POSIX filesystem")
+    with tempfile.TemporaryDirectory() as root:
+        paths = (r"common\instructions\x.md", r"tests\fixture.py")
+        for path in paths:
+            with open(os.path.join(root, path), "w", encoding="utf-8") as f:
+                f.write("synthetic fixture\n")
+        subprocess.run(["git", "-C", root, "init", "-q"], check=True)
+        subprocess.run(["git", "-C", root, "add", "--", *paths], check=True)
+        tracked = subprocess.run(
+            ["git", "-C", root, "ls-files", "-z"],
+            check=True, capture_output=True,
+        ).stdout.decode("utf-8").split("\0")[:-1]
+        assert set(tracked) == set(paths)
+        assert checkPath(r"common\instructions\x.md") == "path not in allowlist"
+        assert "ipv4 address" in scanLine(r"tests\fixture.py", "192.168.1.5")
+        return True
 
 def checkL0Size(coreBytes, localBytes):
     """Return a reason if core + local exceeds the L0 budget."""
