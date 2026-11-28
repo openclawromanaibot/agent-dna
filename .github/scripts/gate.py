@@ -61,8 +61,14 @@ SAFE_IPS = {"0.0.0.0", "127.0.0.1"}
 HIDDEN_CHARS = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
 
 
+def normalizeRepoPath(path):
+    """Normalize Windows and Unix separators for repository-relative paths."""
+    return path.replace("\\\\", "/")
+
+
 def checkPath(path):
     """Return a reason string if the path is not allowed, else None."""
+    path = normalizeRepoPath(path)
     parts = path.split("/")
     if ".." in parts or "" in parts or any(p.startswith(".") and p not in (".github", ".gitignore") for p in parts):
         return "unsafe path segment"
@@ -82,6 +88,7 @@ def checkMode(mode):
 
 def scanLine(path, line):
     """Return a list of reasons a single text line must not be published."""
+    path = normalizeRepoPath(path)
     reasons = []
     if HIDDEN_CHARS.search(line):
         reasons.append("hidden unicode")
