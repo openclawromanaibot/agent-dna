@@ -104,5 +104,12 @@ class TestRuntimeConstitution(unittest.TestCase):
             self.assertIn(phrase, rationale)
 
 
+class TestLiteralBackslashGitPath(unittest.TestCase):
+    """Git paths preserve literal backslashes in Linux filenames."""
+
+    def test_actual_git_filename_is_not_reinterpreted(self):
+        self.assertTrue(gate.literalBackslashGitPathRegression())
+
+
 if __name__ == "__main__":
     unittest.main()
