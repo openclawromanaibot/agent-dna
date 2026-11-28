@@ -12,7 +12,8 @@ spec.loader.exec_module(gate)
 class TestCheckPath(unittest.TestCase):
     def test_allowed(self):
         for p in ("L0-core.md", "broadcast.md", "hermes/L0-local.md", "common/instructions/secrets/index.md",
-                  "common/tasks/export-dna.md", "common/tasks/nested/check.md"):
+                  "common/tasks/export-dna.md", "common/tasks/nested/check.md",
+                  ".github/scripts/local_ci.py", "tests/test_local_ci.py"):
             self.assertIsNone(gate.checkPath(p), p)
 
     def test_rejected(self):
@@ -20,7 +21,8 @@ class TestCheckPath(unittest.TestCase):
                   "a//b.md", "common/instructions/.hid.md", "hermes/instructions/run.sh",
                   "screenshot.png", "common/instructions/a b.md", "L0-core.md\n",
                   "common/tasks/.hidden.md", "common/tasks/run.sh",
-                  "openclaw/tasks/export-dna.md", "common/tasks/../bad.md"):
+                  "openclaw/tasks/export-dna.md", "common/tasks/../bad.md",
+                  ".github/scripts/evil.py", "tests/evil.py"):
             self.assertIsNotNone(gate.checkPath(p), repr(p))
 
 
@@ -61,7 +63,8 @@ class TestScanLine(unittest.TestCase):
         self.assertEqual(gate.scanLine("tests/test_gate.py", "192.168.1.5"), [])
         self.assertTrue(gate.scanLine("tests/test_gate.py", "a\u200bb"))
         token = "gh" + "p_" + "A" * 36
-        for p in ("tests/test_gate.py", ".github/scripts/gate.py"):
+        for p in ("tests/test_gate.py", ".github/scripts/gate.py",
+                  "tests/test_local_ci.py", ".github/scripts/local_ci.py"):
             self.assertIn("github token", gate.scanLine(p, token))
         self.assertEqual(gate.scanLine(self.P, "see /Users/<user>/x"), [])
 
@@ -71,7 +74,6 @@ class TestL0Size(unittest.TestCase):
         self.assertIsNone(gate.checkL0Size(3000, 72))
         self.assertIsNotNone(gate.checkL0Size(3000, 73))
         self.assertIsNone(gate.checkL0Size(0, 0))
-
 
 
 class TestRuntimeConstitution(unittest.TestCase):
