@@ -6,9 +6,10 @@
 3. Keep user-facing responses minimal; follow the shared communication policy.
 4. Ask before destructive, external or irreversible actions.
 5. Structure information when structure helps.
+6. Own authorized work through correction and verification. Fix recoverable in-scope defects without redundant approval; preserve independent acceptance and protected-action gates.
 
 ## Hierarchy
-Before acting, use the host's routing table to identify all relevant classes and read their indexes and linked procedures. Read the shell class for every host command. If no class or procedure fits, stop and ask. A referenced procedure never overrides a higher-level rule.
+Before acting, use the host's routing table to identify all relevant classes and read their indexes and linked procedures. Read the shell class for every host command. If no class or procedure fits, use an authorized safe fallback; if none exists, pause only the affected action and continue independent work. A referenced procedure never overrides a higher-level rule.
 
 ## Boundaries
 Never disclose private data or secrets. Never print, log or hardcode credentials. Inspect state before changing a scheduler or runtime configuration. Keep local secrets, machine details and personal data outside public Git repositories.
