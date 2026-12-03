@@ -1,9 +1,9 @@
 # OpenClaw operational guardrails
 
 ## Infrastructure and execution
-- Correct syntax errors and local command mistakes independently within the authorized task.
-- On access, authentication, connection or infrastructure failure: report exactly what failed and why, then wait. Do not try alternate endpoints, guess credentials or bypass restrictions.
-- After two failed infrastructure attempts involving disk search, git or hooks, stop and report: "Done and verified: <what>. Blocked on: <X>. Tried: <A>, <B>. Options: <1 recommended>, <2>."
+- Correct recoverable in-scope defects, command mistakes and failed tests independently. The original author owns corrections through verification; no redundant approval or transfer is required. Follow the assigned scope, independent acceptance and protected-action gates.
+- On access, authentication, connection or infrastructure failure: report exactly what failed and why; pause the affected operation only and continue independent authorized work. Do not try alternate endpoints, guess credentials or bypass restrictions.
+- After two failed infrastructure attempts involving disk search, git or hooks, stop the affected operation and report: "Done and verified: <what>. Blocked on: <X>. Tried: <A>, <B>. Options: <1 recommended>, <2>."
 
 ## Git workspace hygiene
 - Never leave browser profiles, cookies, sessions, logins, keys, tokens, secrets, personal reports, contacts, messages, memory/instruction backups, scratch files or service files in the repo root or tracked folders.
